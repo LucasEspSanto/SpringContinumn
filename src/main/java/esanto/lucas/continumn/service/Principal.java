@@ -1,9 +1,6 @@
 package esanto.lucas.continumn.service;
 
-import esanto.lucas.continumn.model.DadosSerie;
-import esanto.lucas.continumn.model.DadosSerieG;
-import esanto.lucas.continumn.model.Episodio;
-import esanto.lucas.continumn.model.Serie;
+import esanto.lucas.continumn.model.*;
 import esanto.lucas.continumn.repository.SerieRepository;
 
 import java.sql.DatabaseMetaData;
@@ -28,7 +25,15 @@ public class Principal {
     public void Menu(){
 
         while (true){
-            System.out.println("Menu:\n 1. Serie \n 2. Episodio\n 3. Listar Series Buscadas\n > Qualquer outra p/ sair");
+            System.out.println("Menu:\n " +
+                    "1. Serie \n " +
+                    "2. Episodio\n " +
+                    "3. Listar Series Buscadas\n " +
+                    "4. Procurar Serie por Ator\n " +
+                    "5. Top 5 series\n " +
+                    "6. Procurar por Categoria\n " +
+                    "7. Max temporadas e Avaliação\n " +
+                    "> Qualquer outra p/ sair");
             int resposta = scanner.nextInt();
             scanner.nextLine();
             if (resposta == 1){
@@ -39,6 +44,15 @@ public class Principal {
 
             }else if(resposta == 3){
                 DadosPesquisados();
+
+            }else if(resposta == 4){
+                DadosAtor();
+            }else if(resposta == 5){
+                DadosTopCinco();
+            }else if(resposta == 6){
+                DadosPorCategoria();
+            }else if(resposta == 7){
+                Desafio();
 
                 }else {break;}
 
@@ -84,10 +98,7 @@ public class Principal {
             DadosPesquisados();
             var tituloPesquisado = scanner.nextLine();
 
-            Optional<Serie> serie = series.stream()
-                    .filter(s -> s.getTitulo().toLowerCase().contains(tituloPesquisado.toLowerCase()))
-                    .findFirst();
-
+            Optional<Serie> serie = repository.findByTituloContainingIgnoreCase(tituloPesquisado);
         if(serie.isPresent()){ //-----------
 
                 var serieE = serie.get();
@@ -156,7 +167,38 @@ public class Principal {
                     .forEach(System.out::println);
 
         }
+    private void DadosAtor(){
+        System.out.printf("Qual o nome para a busca?\n");
+        var nomeAtor = scanner.nextLine();
+        System.out.println("Minimo avaliada:\n");
+        var avaliacaoPesquisada = scanner.nextDouble() ;
+        List<Serie> seriesEncotradas = repository.findByAtoresContainingIgnoreCaseAndAvaliacaoGreaterThanEqual(nomeAtor, avaliacaoPesquisada);
+        seriesEncotradas.forEach(s -> System.out.println(s.getTitulo() + " Avaliação: " + s.getAvaliacao()));
 
+    }
+    private void DadosTopCinco(){
+        List<Serie> seriesTop = repository.findTop5ByOrderByAvaliacaoDesc();
+        seriesTop.forEach(s -> System.out.println(s.getTitulo() + " Avaliação: " + s.getAvaliacao()));
+
+    }
+    private void DadosPorCategoria(){
+        System.out.println("Qual categoria?\n");
+        var nomeCategoria = scanner.nextLine();
+        Categoria categoria = Categoria.fromPortugues(nomeCategoria);
+
+        List<Serie> serieCategoria = repository.findByGenero(categoria);
+        serieCategoria.forEach(System.out::println);
+    }
+    private void Desafio(){
+        //O desafio será fazer uma derived query onde podemos fazer uma busca pelas séries que tenham até um número
+        // máximo de temporadas e com uma avaliação maior ou igual a um determinado valor.
+        System.out.println("Maximo de temporadas: ");
+        var maxTemp = scanner.nextInt();
+        System.out.println("Avaliação minima: ");
+        var minAvalia = scanner.nextDouble();
+        List<Serie> seriesEncotradas = repository.findByTotalTempLessThanEqualAndAvaliacaoGreaterThanEqual(maxTemp, minAvalia);
+        seriesEncotradas.forEach(s -> System.out.println(s.getTitulo() + " Avaliação: " + s.getAvaliacao() + " Temporadas " + s.getTotalTemp()));
+    }
 
 
 
