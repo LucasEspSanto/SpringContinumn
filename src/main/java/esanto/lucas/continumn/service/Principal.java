@@ -16,6 +16,8 @@ public class Principal {
     private ConverteDados conv = new ConverteDados();
     private SerieRepository repository;
 
+    private Optional<Serie> seriebt;
+
     Scanner scanner = new Scanner(System.in);
 
     public Principal(SerieRepository repository) {
@@ -33,18 +35,18 @@ public class Principal {
                     "5. Top 5 series\n " +
                     "6. Procurar por Categoria\n " +
                     "7. Max temporadas e Avaliação\n " +
+                    "8. Contem no episodio\n " +
+                    "9. Top 5 Episodios\n " +
+                    "10. Data lancamento\n " +
                     "> Qualquer outra p/ sair");
             int resposta = scanner.nextInt();
             scanner.nextLine();
             if (resposta == 1){
                 DadosSerie();
-
-                }else if(resposta == 2) {
+            }else if(resposta == 2) {
                 DadosEpisodio();
-
             }else if(resposta == 3){
                 DadosPesquisados();
-
             }else if(resposta == 4){
                 DadosAtor();
             }else if(resposta == 5){
@@ -53,6 +55,12 @@ public class Principal {
                 DadosPorCategoria();
             }else if(resposta == 7){
                 Desafio();
+            }else if(resposta == 8){
+                DadosTrecho();
+            }else if(resposta == 9){
+                DadosTopEps();
+            }else if(resposta == 10){
+                DadosDataLanc();
 
                 }else {break;}
 
@@ -75,13 +83,14 @@ public class Principal {
 
             DadosPesquisados();
             var tituloPesquisado = scanner.nextLine();
-            Optional<Serie> serie = series.stream()
+           /* Optional<Serie> serie = series.stream()//////////
                     .filter(s -> s.getTitulo().toLowerCase().contains(tituloPesquisado.toLowerCase()))// erro
-                    .findFirst();
-            if(serie.isPresent()){ //-----------
+                    .findFirst();*/
+            seriebt = repository.findByTituloContainingIgnoreCase(tituloPesquisado);
+            if(seriebt.isPresent()){ //-----------
                 System.out.println("DS-P");
 
-                var serieE = serie.get();
+                var serieE = seriebt.get();
                 System.out.println(serieE);
 
             }else{
@@ -98,10 +107,10 @@ public class Principal {
             DadosPesquisados();
             var tituloPesquisado = scanner.nextLine();
 
-            Optional<Serie> serie = repository.findByTituloContainingIgnoreCase(tituloPesquisado);
-        if(serie.isPresent()){ //-----------
+            seriebt = repository.findByTituloContainingIgnoreCase(tituloPesquisado);
+        if(seriebt.isPresent()){ //-----------
 
-                var serieE = serie.get();
+                var serieE = seriebt.get();
 
             //DadosSerie dados = getDados();
 
@@ -190,17 +199,56 @@ public class Principal {
         serieCategoria.forEach(System.out::println);
     }
     private void Desafio(){
-        //O desafio será fazer uma derived query onde podemos fazer uma busca pelas séries que tenham até um número
-        // máximo de temporadas e com uma avaliação maior ou igual a um determinado valor.
+
         System.out.println("Maximo de temporadas: ");
         var maxTemp = scanner.nextInt();
         System.out.println("Avaliação minima: ");
         var minAvalia = scanner.nextDouble();
-        List<Serie> seriesEncotradas = repository.findByTotalTempLessThanEqualAndAvaliacaoGreaterThanEqual(maxTemp, minAvalia);
+//        List<Serie> seriesEncotradas = repository.findByTotalTempLessThanEqualAndAvaliacaoGreaterThanEqual(maxTemp, minAvalia);
+        List<Serie> seriesEncotradas = repository.seriesPorTemporadaEAvaliacao(maxTemp, minAvalia);
         seriesEncotradas.forEach(s -> System.out.println(s.getTitulo() + " Avaliação: " + s.getAvaliacao() + " Temporadas " + s.getTotalTemp()));
+    }
+    private void DadosTrecho(){
+        System.out.println("Qual o nome para busca?\n");
+        var trecho = scanner.nextLine();
+        List<Episodio> episodiosTrecho = repository.episodioPorTrecho(trecho);
+        episodiosTrecho.forEach(System.out::println);
+        episodiosTrecho.forEach(e ->
+                    System.out.printf("Série: %s Temporada %s - Episódio %s - %s\n",
+                            e.getSerie().getTitulo(), e.getTemporada(),
+                            e.getNumeroEpisodio(), e.getTitulo()));
+
+    }
+    private void DadosTopEps(){
+        DadosSerie();
+        if(seriebt.isPresent()){
+            Serie serie = seriebt.get();
+        List<Episodio> epsTop = repository.procuraTopEps(serie);
+            System.out.printf("1233333333333333333");
+        epsTop.forEach(e ->
+                    System.out.printf("Série: %s Temporada %s Episódio %s %s Avaliação %s\n",
+                            e.getSerie().getTitulo(), e.getTemporada(),
+                            e.getNumeroEpisodio(), e.getTitulo(), e.getAvaliacao()));
+
+    }else{
+            System.out.println("//////////////////////////////////////////////////////");
+        };
+    }
+    private void DadosDataLanc(){
+        DadosSerie();
+        if(seriebt.isPresent()){
+            System.out.printf("PRESENT\n");
+            Serie serie = seriebt.get();
+            System.out.println("Digite o ano limite de lançamento\n");
+            var anoLanc = scanner.nextInt();
+//            scanner.nextLine();
+            List<Episodio> episodioPordata = repository.episodiosPorAno(serie, anoLanc);
+            episodioPordata.forEach(System.out::println);
+
+
     }
 
 
 
 
-    }//
+    }}

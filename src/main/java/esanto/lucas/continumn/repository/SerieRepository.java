@@ -1,8 +1,10 @@
 package esanto.lucas.continumn.repository;
 
 import esanto.lucas.continumn.model.Categoria;
+import esanto.lucas.continumn.model.Episodio;
 import esanto.lucas.continumn.model.Serie;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,4 +19,18 @@ public interface SerieRepository extends JpaRepository<Serie, Long> {
     List<Serie> findByGenero(Categoria categoria);
 
     List<Serie> findByTotalTempLessThanEqualAndAvaliacaoGreaterThanEqual(int maxTemp, double minAvalia);
+
+    @Query(value = "select s from Serie s WHERE s.totalTemp <= :maxTemp AND s.avaliacao >= :minAvalia")
+    List<Serie> seriesPorTemporadaEAvaliacao(int maxTemp, double minAvalia);
+
+    @Query("SELECT e FROM Serie s JOIN s.episodios e WHERE e.titulo ILIKE %:trecho%")//%contains%
+    List<Episodio> episodioPorTrecho(String trecho);
+
+    @Query(value = "SELECT e FROM Serie s JOIN s.episodios e WHERE s  = :serie ORDER BY e.avaliacao  DESC LIMIT 5")
+    List<Episodio> procuraTopEps(Serie serie);
+
+    @Query(value = "SELECT e FROM Serie s JOIN s.episodios e WHERE s  = :serie AND YEAR(e.dataLancamento) >= :ano")
+    List<Episodio> episodiosPorAno(Serie serie, int ano);
+
 }
+
