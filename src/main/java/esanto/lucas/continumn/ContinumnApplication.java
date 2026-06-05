@@ -8,19 +8,11 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ContinumnApplication implements CommandLineRunner {
-
-	@Autowired
-	private SerieRepository repository;
+public class ContinumnApplication{
 
 	public static void main(String[] args) {
 		SpringApplication.run(ContinumnApplication.class, args);
 	}
 
-	@Override
-	public void run(String... args) throws Exception {
 
-		Principal menu = new Principal(repository);
-		menu.Menu();
-	}
 }
