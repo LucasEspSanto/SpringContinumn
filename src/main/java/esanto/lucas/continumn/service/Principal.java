@@ -59,6 +59,8 @@ public class Principal {
                 DadosTrecho();
             }else if(resposta == 9){
                 DadosTopEps();
+            }else if(resposta == 11){
+                DadosLancamentos();
             }else if(resposta == 10){
                 DadosDataLanc();
 
@@ -67,6 +69,8 @@ public class Principal {
             }
 
         }
+
+
 
     private DadosSerie getDados() {
 
@@ -246,9 +250,12 @@ public class Principal {
             episodioPordata.forEach(System.out::println);
 
 
+        }
     }
 
 
-
-
-    }}
+    private void DadosLancamentos() {
+        List<Serie> seriesTop = repository.findTop10ByOrderByLancamentoDesc();
+        seriesTop.forEach(s -> System.out.println(s.getTitulo() + " Avaliação: " + s.getAvaliacao()));
+    }
+}

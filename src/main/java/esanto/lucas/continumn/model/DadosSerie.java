@@ -10,6 +10,7 @@ public record DadosSerie(@JsonAlias("Title") String titulo,
                          @JsonAlias("Genre") String genero,
                          @JsonAlias("Actors") String atores,
                          @JsonAlias("Plot") String sinopse,
+                         @JsonAlias("Year") String lancamento,
                          @JsonAlias("Poster") String poster)
 {
 }

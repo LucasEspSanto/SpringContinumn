@@ -2,6 +2,7 @@ package esanto.lucas.continumn.model;
 
 import jakarta.persistence.*;
 
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalDouble;
@@ -23,6 +24,7 @@ public class Serie {
     private String atores;
     private String sinopse;
     private String poster;
+    private Integer lancamento;
 
     @OneToMany(mappedBy = "serie", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Episodio> episodios = new ArrayList<>();
@@ -37,6 +39,12 @@ public class Serie {
         this.atores = dadosSerie.atores();
         this.sinopse = dadosSerie.sinopse();
         this.poster = dadosSerie.poster();
+        String[] partes = dadosSerie.lancamento().split("[-–]");
+        String ano = partes[partes.length - 1].trim();
+        if (ano.isEmpty()) {
+            ano = partes[0].trim();
+        }
+        this.lancamento = Integer.parseInt(ano);
     }
 
     public List<Episodio> getEpisodios() {
@@ -46,6 +54,14 @@ public class Serie {
     public void setEpisodios(List<Episodio> episodios) {
         episodios.forEach(e -> e.setSerie(this));
         this.episodios = episodios;
+    }
+
+    public int getLancamento() {
+        return lancamento;
+    }
+
+    public void setLancamento(int lancamento) {
+        this.lancamento = lancamento;
     }
 
     public Long getId() {
