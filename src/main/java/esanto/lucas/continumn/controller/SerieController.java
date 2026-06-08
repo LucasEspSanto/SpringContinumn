@@ -1,6 +1,8 @@
 package esanto.lucas.continumn.controller;
 
+import esanto.lucas.continumn.dto.EpisodioDTO;
 import esanto.lucas.continumn.dto.SerieDTO;
+import esanto.lucas.continumn.model.Episodio;
 import esanto.lucas.continumn.service.SerieService;
 import org.hibernate.annotations.processing.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +38,16 @@ public class SerieController {
     @GetMapping("/series/{id}")
     public SerieDTO obterPorId(@PathVariable Long id){
         return service.obterPorId(id);
+    }
+
+    @GetMapping("/series/{id}/temporadas/todas")
+    public List<EpisodioDTO> obterTodasTempordas(@PathVariable Long id){
+        return service.obterTodasTemporadas(id);
+    }
+
+    @GetMapping("/series/{id}/temporadas/{numero}")
+    public List<EpisodioDTO> obterTodasTempordas(@PathVariable Long id, @PathVariable Integer numero){
+        return service.obterTemporadaPorNumero(id, numero);
     }
 
 }

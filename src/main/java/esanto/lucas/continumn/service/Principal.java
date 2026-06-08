@@ -255,6 +255,7 @@ public class Principal {
 
 
     private void DadosLancamentos() {
+//        List<Serie> seriesTop = repository.obterLancamentos();
         List<Serie> seriesTop = repository.findTop10ByOrderByLancamentoDesc();
         seriesTop.forEach(s -> System.out.println(s.getTitulo() + " Avaliação: " + s.getAvaliacao()));
     }

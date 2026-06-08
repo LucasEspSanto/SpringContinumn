@@ -1,5 +1,6 @@
 package esanto.lucas.continumn.service;
 
+import esanto.lucas.continumn.dto.EpisodioDTO;
 import esanto.lucas.continumn.dto.SerieDTO;
 import esanto.lucas.continumn.model.Serie;
 import esanto.lucas.continumn.repository.SerieRepository;
@@ -34,6 +35,7 @@ public class SerieService {
     }
 
     public List<SerieDTO> obeterLancamentosSeries() {
+//        return converteDados(repository.obterLancamentos());
         return converteDados(repository.findTop10ByOrderByLancamentoDesc());
     }
 
@@ -47,5 +49,25 @@ public class SerieService {
         return null;
 
     }
+
+    public List<EpisodioDTO> obterTodasTemporadas(Long id){
+        Optional<Serie> serie = repository.findById(id);
+
+        if(serie.isPresent()){
+            Serie s = serie.get();
+            return s.getEpisodios().stream()
+                    .map(e -> new EpisodioDTO(e.getTemporada(), e.getNumeroEpisodio(), e.getTitulo()))
+                    .collect(Collectors.toList());
+        }
+        return null;
+
+    }
+
+    public List<EpisodioDTO> obterTemporadaPorNumero(Long id, Integer numero){
+        return repository.obterTemporadaPorNumero(id, numero).stream()
+                .map(e -> new EpisodioDTO(e.getTemporada(), e.getNumeroEpisodio(), e.getTitulo()))
+                .collect(Collectors.toList());
+    }
+
 
 }
