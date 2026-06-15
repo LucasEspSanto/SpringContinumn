@@ -2,6 +2,7 @@ package esanto.lucas.continumn.service;
 
 import esanto.lucas.continumn.dto.EpisodioDTO;
 import esanto.lucas.continumn.dto.SerieDTO;
+import esanto.lucas.continumn.model.Categoria;
 import esanto.lucas.continumn.model.Serie;
 import esanto.lucas.continumn.repository.SerieRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +66,17 @@ public class SerieService {
 
     public List<EpisodioDTO> obterTemporadaPorNumero(Long id, Integer numero){
         return repository.obterTemporadaPorNumero(id, numero).stream()
+                .map(e -> new EpisodioDTO(e.getTemporada(), e.getNumeroEpisodio(), e.getTitulo()))
+                .collect(Collectors.toList());
+    }
+
+    public List<SerieDTO> obterPorGenero(String categoria){
+        Categoria categoria1 = Categoria.fromPortugues(categoria);
+        return converteDados(repository.findByGenero(categoria1));
+    }
+
+    public List<EpisodioDTO> obterTopEpisodios(Long id){
+        return repository.obterTopEpisodios(id).stream()
                 .map(e -> new EpisodioDTO(e.getTemporada(), e.getNumeroEpisodio(), e.getTitulo()))
                 .collect(Collectors.toList());
     }

@@ -50,4 +50,15 @@ public class SerieController {
         return service.obterTemporadaPorNumero(id, numero);
     }
 
+    @GetMapping("/series/categoria/{categoria}")
+    public List<SerieDTO> obterPorCategoria(@PathVariable String categoria){
+        return service.obterPorGenero(categoria);
+    }
+
+    @GetMapping("/series/{id}/temporadas/top")
+    public List<EpisodioDTO> obterTopEps(@PathVariable Long id){
+        return service.obterTopEpisodios(id);
+    }
+
+
 }
